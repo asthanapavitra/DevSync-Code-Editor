@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Socket Test</title>
+</head>
+<body>
+
+<h2>Socket Test</h2>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+<script>
+  const socket = io("http://localhost:5000");
+
+  // Join room
+  socket.emit("joinRoom", "room1");
+
+  // Listen for updates
+  socket.on("codeUpdate", (data) => {
+    console.log("Received:", data);
+  });
+
+  // Send message after 2 seconds (for testing)
+  setTimeout(() => {
+    socket.emit("codeChange", {
+      roomId: "room1",
+      code:   "Hello from " + socket.id
+    });
+  }, 2000);
+
+</script>
+
+</body>
+</html>

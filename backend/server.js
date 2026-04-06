@@ -1,0 +1,89 @@
+const express = require("express");
+const dotenv = require("dotenv");
+const cors = require("cors");
+const connectDB = require("./config/db");
+const authRoutes = require("./routes/authRoutes");
+const userRoutes = require("./routes/userRoutes");
+const roomRoutes = require("./routes/roomRoutes");
+const http = require("http");
+const { Server } = require("socket.io");
+
+dotenv.config();
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+connectDB();
+
+app.get("/", (req, res) => {
+  res.send("DevSync API is running...");
+});
+
+app.use("/api/auth", authRoutes);
+app.use("/api/user", userRoutes);
+app.use("/api/room", roomRoutes);
+const server = http.createServer(app);
+
+// Socket.io setup
+const io = new Server(server, {
+  cors: {
+    origin: "*",
+  },
+});
+
+// Socket connection
+const rooms = new Set();
+const users = {}; // store users per room
+
+io.on("connection", (socket) => {
+  console.log("User connected:", socket.id);
+
+  socket.on("joinRoom", ({ roomId, username }) => {
+    socket.join(roomId);
+    // add room if not exists
+    rooms.add(roomId);
+
+    // store user
+    users[socket.id] = { username, roomId };
+
+    // get users in room
+    const roomUsers = Object.values(users).filter(
+      (user) => user.roomId === roomId,
+    );
+
+    // send updated user list
+    io.to(roomId).emit("roomUsers", roomUsers);
+
+    console.log(`${username} joined room ${roomId}`);
+  });
+
+  socket.on("codeChange", ({ roomId, code }) => {
+    socket.to(roomId).emit("codeUpdate", code);
+  });
+
+  socket.on("disconnect", () => {
+    const user = users[socket.id];
+
+    if (user) {
+      const { roomId } = user;
+
+      delete users[socket.id];
+
+      const roomUsers = Object.values(users).filter((u) => u.roomId === roomId);
+      if (roomUsers.length === 0) {
+        rooms.delete(roomId); // remove empty room
+      }
+      io.to(roomId).emit("roomUsers", roomUsers);
+    }
+
+    console.log("User disconnected:", socket.id);
+  });
+});
+
+const PORT = process.env.PORT || 5000;
+
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});

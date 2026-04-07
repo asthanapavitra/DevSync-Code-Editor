@@ -46,9 +46,17 @@ function EditorPage({ username, roomId }) {
 
   return (
     <div style={{ display: "flex", height: "100vh" }}>
-      
       {/* Sidebar */}
-      <div style={{ width: "220px", background: "#111", color: "white", padding: "10px" }}>
+      <div
+        style={{
+          width: "220px",
+          background: "#111",
+          color: "white",
+          padding: "10px",
+        }}
+      >
+        <h3>Room: {roomId}</h3>
+        {/* <div>User: {username}</div> */}
         <h3>Users</h3>
         {users.map((user, i) => (
           <div key={i}>{user.username}</div>

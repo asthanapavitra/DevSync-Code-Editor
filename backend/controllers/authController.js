@@ -14,7 +14,7 @@ exports.signup = async (req, res) => {
     }
 
     // Hash password
-   const hashedPassword=await User.hashPassword(password);
+    const hashedPassword = await User.hashPassword(password);
 
     // Create user
     const user = await User.create({
@@ -28,6 +28,7 @@ exports.signup = async (req, res) => {
       user: {
         id: user._id,
         email: user.email,
+        username: user.username,
       },
     });
   } catch (error) {
@@ -53,14 +54,17 @@ exports.login = async (req, res) => {
     }
 
     // Generate token
-    const token = jwt.sign(
-      { id: user._id },
-      process.env.JWT_SECRET,
-      { expiresIn: "1d" }
-    );
+    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "1d",
+    });
 
     res.status(200).json({
       message: "Login successful",
+      user: {
+        id: user._id,
+        email: user.email,
+        username: user.username,
+      },
       token,
     });
   } catch (error) {

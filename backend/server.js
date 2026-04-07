@@ -34,7 +34,7 @@ const io = new Server(server, {
 });
 
 // Socket connection
-const rooms = new Set();
+const rooms = require('./utils/roomStore')
 const users = {}; // store users per room
 
 io.on("connection", (socket) => {

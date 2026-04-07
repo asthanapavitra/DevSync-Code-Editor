@@ -1,7 +1,14 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
-function RoomOptions({ username,  setRoomId, setStep }) {
+
+function RoomOptions() {
+  const {user}=useAuth();
+
   const [input, setInput] = useState("");
+  const navigate = useNavigate();
+
 
   const handleCreateRoom = async () => {
     const res = await fetch("http://localhost:5000/api/room/create", {
@@ -9,45 +16,48 @@ function RoomOptions({ username,  setRoomId, setStep }) {
     });
 
     const data = await res.json();
-
-    setRoomId(data.roomId);
-    setStep("editor");
+    navigate(`/room/${data.roomId}`);
   };
 
   const handleJoin = () => {
     if (!input) return;
 
-    // if link pasted
+    let room;
+
     if (input.includes("?room=")) {
       const url = new URL(input);
-      const room = url.searchParams.get("room");
-      setRoomId(room);
+      room = url.searchParams.get("room");
     } else {
-      setRoomId(input);
+      room = input;
     }
 
-    setStep("editor");
+    navigate(`/room/${room}`);
   };
 
   return (
-    <div style={{ padding: "50px" }}>
-      <h2>Welcome, {username}</h2>
+    <div className="h-screen flex flex-col items-center justify-center bg-slate-900">
+      <h2 className="text-green-400 text-2xl mb-6">Welcome {user.username}</h2>
 
-      <button onClick={handleCreateRoom}>Create Room</button>
-
-      <hr />
-
-      <h3>Join Room</h3>
+      <button
+        onClick={handleCreateRoom}
+        className="bg-green-500 px-6 py-3 rounded mb-6 hover:bg-green-400"
+      >
+        🎮 Create Room
+      </button>
 
       <input
-        placeholder="Enter Room ID or Paste Link"
+        placeholder="Enter Room ID or Link"
         value={input}
         onChange={(e) => setInput(e.target.value)}
+        className="p-2 bg-black border border-green-500 text-green-400 rounded"
       />
 
-      <br /><br />
-
-      <button onClick={handleJoin}>Join Room</button>
+      <button
+        onClick={handleJoin}
+        className="mt-4 bg-blue-500 px-6 py-2 rounded hover:bg-blue-400"
+      >
+        Join Room
+      </button>
     </div>
   );
 }

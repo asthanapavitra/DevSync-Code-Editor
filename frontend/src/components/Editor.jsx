@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Editor from "@monaco-editor/react";
 import { io } from "socket.io-client";
+import Navbar from "./Navbar";
 
 const socket = io("http://localhost:5000");
 
@@ -45,30 +46,29 @@ function EditorPage({ username, roomId }) {
   };
 
   return (
-    <div style={{ display: "flex", height: "100vh" }}>
-      {/* Sidebar */}
-      <div
-        style={{
-          width: "220px",
-          background: "#111",
-          color: "white",
-          padding: "10px",
-        }}
-      >
-        <h3>Room: {roomId}</h3>
-        {/* <div>User: {username}</div> */}
-        <h3>Users</h3>
-        {users.map((user, i) => (
-          <div key={i}>{user.username}</div>
-        ))}
+    <div className="h-screen flex flex-col">
 
-        <hr />
+    {/* 🔥 NAVBAR */}
+    <Navbar roomId={roomId} users={users} />
 
-        <button onClick={copyLink}>Copy Invite Link</button>
+    {/* MAIN AREA */}
+    <div className="flex flex-1">
+
+      {/* Sidebar (we improve later) */}
+      <div className="w-56 bg-slate-800 text-green-400 p-3">
+        <h3 className="mb-2">📁 Files</h3>
+        <p className="text-sm text-gray-400">Coming soon...</p>
+
+        <button
+          onClick={copyLink}
+          className="mt-4 bg-green-500 px-3 py-1 rounded hover:bg-green-400 text-black"
+        >
+          Copy Invite
+        </button>
       </div>
 
       {/* Editor */}
-      <div style={{ flex: 1 }}>
+      <div className="flex-1">
         <Editor
           height="100%"
           defaultLanguage="javascript"
@@ -76,7 +76,9 @@ function EditorPage({ username, roomId }) {
           onChange={handleChange}
         />
       </div>
+
     </div>
+  </div>
   );
 }
 

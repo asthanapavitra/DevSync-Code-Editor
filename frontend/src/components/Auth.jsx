@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
-function Auth({ setStep }) {
+import { useNavigate } from "react-router-dom";
+function Auth() {
+  const navigate = useNavigate();
   const [isSignup, setIsSignup] = useState(false);
 
   const [username, setUsername] = useState("");
@@ -27,52 +29,56 @@ function Auth({ setStep }) {
       if (!isSignup) {
         localStorage.setItem("token", data.token);
       }
-      
-      login(
-        data.user,
-        data.token
-      );
-    
+
+      login(data.user, data.token);
+      navigate("/lobby");
     } else {
       alert(data.message || "Error");
     }
   };
 
   return (
-    <div style={{ padding: "50px" }}>
-      <h2>{isSignup ? "Sign Up" : "Login"}</h2>
+    <div className="h-screen flex items-center justify-center bg-slate-900">
+      <div className="bg-slate-800 p-8 rounded-2xl shadow-lg w-80 border border-green-500">
+        <h2 className="text-2xl font-bold text-green-400 mb-6 text-center">
+          {isSignup ? "Create Player" : "Enter the Arena"}
+        </h2>
 
-      {isSignup && (
-        <>
+        {isSignup && (
           <input
+            className="w-full p-2 mb-3 bg-black text-green-400 border border-green-500 rounded"
             placeholder="Username"
             onChange={(e) => setUsername(e.target.value)}
           />
-          <br />
-          <br />
-        </>
-      )}
+        )}
 
-      <input placeholder="Email" onChange={(e) => setEmail(e.target.value)} />
-      <br />
-      <br />
+        <input
+          className="w-full p-2 mb-3 bg-black text-green-400 border border-green-500 rounded"
+          placeholder="Email"
+          onChange={(e) => setEmail(e.target.value)}
+        />
 
-      <input
-        type="password"
-        placeholder="Password"
-        onChange={(e) => setPassword(e.target.value)}
-      />
-      <br />
-      <br />
+        <input
+          type="password"
+          className="w-full p-2 mb-4 bg-black text-green-400 border border-green-500 rounded"
+          placeholder="Password"
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
-      <button onClick={handleSubmit}>{isSignup ? "Sign Up" : "Login"}</button>
+        <button
+          onClick={handleSubmit}
+          className="w-full bg-green-500 hover:bg-green-400 text-black py-2 rounded font-bold transition"
+        >
+          {isSignup ? "Sign Up" : "Login"}
+        </button>
 
-      <br />
-      <br />
-
-      <p onClick={() => setIsSignup(!isSignup)} style={{ cursor: "pointer" }}>
-        {isSignup ? "Already have an account? Login" : "New user? Sign Up"}
-      </p>
+        <p
+          className="mt-4 text-center text-green-300 cursor-pointer"
+          onClick={() => setIsSignup(!isSignup)}
+        >
+          {isSignup ? "Already a player? Login" : "New player? Sign up"}
+        </p>
+      </div>
     </div>
   );
 }

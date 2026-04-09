@@ -8,7 +8,7 @@ function JoinRoom({ username, setUsername, roomId, setRoomId, setJoined }) {
   };
 
   const handleCreateRoom = async () => {
-    const res = await fetch("http://localhost:5000/api/room/create", {
+    const res = await fetch(`${import.meta.env.VITE_SERVER_URI}/api/room/create`, {
       method: "POST",
     });
 

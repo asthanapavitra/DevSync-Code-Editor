@@ -12,8 +12,8 @@ function Auth() {
   const { login } = useAuth();
   const handleSubmit = async () => {
     const url = isSignup
-      ? "http://localhost:5000/api/auth/signup"
-      : "http://localhost:5000/api/auth/login";
+      ? `${import.meta.env.VITE_SERVER_URI}/api/auth/signup`
+      : `${import.meta.env.VITE_SERVER_URI}/api/auth/login`;
 
     const body = isSignup ? { username, email, password } : { email, password };
 

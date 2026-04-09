@@ -3,7 +3,7 @@ import Editor from "@monaco-editor/react";
 import { io } from "socket.io-client";
 import Navbar from "./Navbar";
 
-const socket = io("http://localhost:5000");
+const socket = io(`${import.meta.env.VITE_SERVER_URI}`);
 
 function EditorPage({ username, roomId }) {
 

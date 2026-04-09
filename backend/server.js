@@ -36,23 +36,23 @@ const io = new Server(server, {
 // Socket connection
 const rooms = require("./utils/roomStore");
 const users = {}; // store users per room
+const roomState = {};
 
 io.on("connection", (socket) => {
   console.log("User connected:", socket.id);
 
   socket.on("joinRoom", ({ roomId, username }) => {
     socket.join(roomId);
-    // add room if not exists
-    rooms.add(roomId);
 
-    // store user
+    // 🔥 prevent duplicate user entries
     users[socket.id] = { username, roomId };
 
-    // get users in room
+    // 🔥 get unique users
     const roomUsers = Object.values(users).filter(
-      (user) => user.roomId === roomId,
+      (user, index, self) =>
+        user.roomId === roomId &&
+        index === self.findIndex((u) => u.username === user.username),
     );
-
     // send updated user list
     io.to(roomId).emit("roomUsers", roomUsers);
 
@@ -65,11 +65,21 @@ io.on("connection", (socket) => {
 
   //  FILE SYNC
   socket.on("syncFiles", ({ roomId, files }) => {
+    // 🔥 SAVE STATE
+    roomState[roomId] = {
+      ...roomState[roomId],
+      files,
+    };
+
     socket.to(roomId).emit("updateFiles", files);
   });
-
   //  ACTIVE FILE SYNC
   socket.on("syncActiveFile", ({ roomId, activeFile }) => {
+    roomState[roomId] = {
+      ...roomState[roomId],
+      activeFile,
+    };
+
     socket.to(roomId).emit("updateActiveFile", activeFile);
   });
 

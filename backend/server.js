@@ -34,7 +34,7 @@ const io = new Server(server, {
 });
 
 // Socket connection
-const rooms = require('./utils/roomStore')
+const rooms = require("./utils/roomStore");
 const users = {}; // store users per room
 
 io.on("connection", (socket) => {
@@ -61,6 +61,16 @@ io.on("connection", (socket) => {
 
   socket.on("codeChange", ({ roomId, code }) => {
     socket.to(roomId).emit("codeUpdate", code);
+  });
+
+  //  FILE SYNC
+  socket.on("syncFiles", ({ roomId, files }) => {
+    socket.to(roomId).emit("updateFiles", files);
+  });
+
+  //  ACTIVE FILE SYNC
+  socket.on("syncActiveFile", ({ roomId, activeFile }) => {
+    socket.to(roomId).emit("updateActiveFile", activeFile);
   });
 
   socket.on("disconnect", () => {
